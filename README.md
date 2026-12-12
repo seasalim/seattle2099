@@ -6,6 +6,8 @@ To run it locally, open `index.html` with the adjacent assets, scripts and style
 
 The city is fictional. Its five linked 360° panoramas take you from Pike Place Market through Post Alley, Pier 57 and Westlake Station to the Space Needle. The compass, street map, clock and weather are part of the setting.
 
+The renderer follows your display's pixel density up to the pixel count of a 4K frame (3840 × 2160). Browsers with Canvas 2D filter support sharpen the current panorama once per stop at 2× its original dimensions. Other browsers draw the original artwork directly. Both use the same five PNGs.
+
 ## Explore
 
 Drag to look around and scroll or pinch to zoom. Click a diamond to travel to that location. Open **City map** to jump to a specific stop or choose **Play tour with sound** for a guided pass through the city. Dragging takes over the camera. The arrow beside the sound button opens the music and rain levels.

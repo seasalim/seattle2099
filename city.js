@@ -1,4 +1,4 @@
-// Positions are measured on each cylindrical panorama, in pixels.
+// All scene coordinates use the original panorama grid, independent of texture resolution.
 const places = [
   {
     id: 'market', name: 'Pike Place Market', map: [465, 800], bearing: 0, view: [903, 419],
@@ -38,6 +38,8 @@ const places = [
 ]
 const TAU = Math.PI * 2
 const period = 1774
+const panoramaHeight = 887
+const pixelBudget = 3840 * 2160
 const panoramaURL = id => window.embeddedPanoramas?.[id] || 'assets/' + id + '.png'
 const mod = (n, d) => ((n % d) + d) % d
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
@@ -122,28 +124,49 @@ class Panorama {
     return img
   }
 
+  // Apply an unsharp mask at 2x resolution, before the camera samples the view.
+  // Reuse one surface across stops, keeping rain and lighting out of the filter.
+  texture(index) {
+    const img = this.images[index]
+    if (!('filter' in this.c)) return img
+    if (!this.detail) {
+      this.detail = surface(period * 2, panoramaHeight * 2)
+      if (!this.detail) return img
+      this.detail.canvas.oncontextrestored = () => { this.detailIndex = null }
+    }
+    if (this.detail.isContextLost?.()) return img
+    if (this.detailIndex !== index) {
+      const {width, height} = this.detail.canvas
+      this.detail.imageSmoothingQuality = 'high'
+      this.detail.filter = 'url(#panorama-detail)'
+      this.detail.drawImage(img, 0, 0, width, height)
+      this.detailIndex = index
+    }
+    return this.detail.canvas
+  }
+
   resize(width, height) {
-    this.dpr = Math.min(2, Math.sqrt(3800000 / (width * height)), devicePixelRatio)
+    this.dpr = Math.min(devicePixelRatio, Math.sqrt(pixelBudget / (width * height)))
     this.width = width
     this.height = height
     this.canvas.width = Math.round(width * this.dpr)
     this.canvas.height = Math.round(height * this.dpr)
     this.scale = Math.max(width / 1050, height / (width/height < .85 ? 779 : 673))
-    this.minZoom = Math.max(.8, height / (this.scale * 886))
+    this.minZoom = Math.max(.8, height / (this.scale * (panoramaHeight - 1)))
   }
 
   draw(index, x, y, scale, time, motion) {
     const place = places[index]
     const c = this.c
     const d = scale * this.dpr
-    const img = this.images[index]
+    const img = this.texture(index)
     c.setTransform(d, 0, 0, d, this.canvas.width / 2 - x * d, this.canvas.height / 2 - y * d)
     // Draw only visible copies. A shared service column joins the edges behind the viewer.
     for (let offset = -period; offset <= period; offset += period) {
       if (Math.abs(offset + period / 2 - x) > period / 2 + this.width / scale / 2 + 25) continue
       c.save()
       c.translate(offset, 0)
-      c.drawImage(img, 0, 0)
+      c.drawImage(img, 0, 0, period, panoramaHeight)
       if (motion) this.lights(place, time)
       c.restore()
     }
@@ -161,7 +184,7 @@ class Panorama {
     for (const [x, color] of [[0,'#171d21'],[.04,'#577078'],[.09,'#0b0d0d'],[.15,'#243537'],[.27,'#111c21'],[.75,'#070b0f'],[.82,'#2d363a'],[.9,'#0b1217'],[1,'#050809']])
       steel.addColorStop(x, color)
     c.fillStyle = steel
-    c.fillRect(-22, 0, 44, 887)
+    c.fillRect(-22, 0, 44, panoramaHeight)
     for (const y of [140, 372, 509, 730]) {
       c.fillStyle = '#596268'
       c.fillRect(-23, y, 46, 2)

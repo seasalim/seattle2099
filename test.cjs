@@ -28,6 +28,7 @@ async function test() {
       await page.waitForFunction(i => here === i && ready && !moving, n)
       assert.equal(await page.locator('#status').textContent(),'')
       assert.equal(await page.locator('.pin').count(),4)
+      assert.equal(await page.evaluate(() => scene.detailIndex),n)
       const prefix = await page.evaluate(()=>tour ? 'guided-' : innerWidth < 500 ? 'phone-' : 'view-')
       await shot(prefix+n)
     }
@@ -101,6 +102,29 @@ async function test() {
     await check(2)
     await page.keyboard.press('ArrowRight',{delay:250})
     assert(await page.evaluate(()=>camera.x!==places[here].view[0]))
+
+    // Exercise device pixel density separately from the CSS layout and camera.
+    const hires = await browser.newPage({
+      viewport:{width:390,height:844}, deviceScaleFactor:3, reducedMotion:'reduce'
+    })
+    await hires.context().setOffline(true)
+    hires.on('pageerror', error => errors.push(error.message))
+    await hires.goto(url)
+    await hires.waitForFunction(() => ready && !moving)
+    const resolution = () => hires.evaluate(() => [world.width,world.height])
+    assert.deepEqual(await resolution(),[1170,2532])
+    assert.deepEqual(await hires.evaluate(() => [scene.detail.canvas.width,scene.detail.canvas.height]),[3548,1774])
+    await hires.setViewportSize({width:1280,height:720})
+    await hires.waitForFunction(() => scene.width === 1280)
+    assert.deepEqual(await resolution(),[3840,2160])
+    await hires.keyboard.press('r')
+    await hires.waitForFunction(() => !dirty)
+    const pin = await hires.locator('[aria-label="Travel to Post Alley"]').boundingBox()
+    assert(Math.abs(pin.x + pin.width/2 - 640) < 1)
+    await hires.setViewportSize({width:1920,height:1080})
+    await hires.waitForFunction(() => scene.width === 1920)
+    assert.deepEqual(await resolution(),[3840,2160])
+    await hires.close()
     assert.deepEqual(errors,[])
     console.log('All tour checks passed.')
   } finally {

@@ -216,7 +216,7 @@ function update(dt) {
   if (dirty) {
     const margin = scene.height / scale / 2
     c.x = mod(c.x,period)
-    c.y = clamp(c.y, margin, 887 - margin)
+    c.y = clamp(c.y, margin, panoramaHeight - margin)
     positionUI(scale)
   }
   if (dirty || !reduced.matches)
