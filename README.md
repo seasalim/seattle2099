@@ -8,6 +8,12 @@ The city is fictional. Its five linked 360° panoramas take you from Pike Place 
 
 The renderer follows your display's pixel density up to the pixel count of a 4K frame (3840 × 2160). Browsers with Canvas 2D filter support sharpen the current panorama once per stop at 2× its original dimensions. Other browsers draw the original artwork directly. Both use the same five PNGs.
 
+## AI upscaling preview
+
+Open [the trial](https://seasalim.github.io/seattle2099/?ai=1) in a browser or run `npm run build -- --ai` and open `Seattle-2099-AI.html`. Once the **AI 4×** button lights up, click it or press **B** to switch between the two versions without moving the camera. The standard view remains available while the larger image loads.
+
+The five WebPs in `assets/ai` were generated locally from the original PNGs with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) using `realesrgan-x4plus` at 4×, then encoded at quality 91. Only the trial uses these 7096 × 3548 images. Run `node test.cjs Seattle-2099-AI.html` after building to test the standalone comparison.
+
 ## Explore
 
 Drag to look around and scroll or pinch to zoom. Click a diamond to travel to that location. Open **City map** to jump to a specific stop or choose **Play tour with sound** for a guided pass through the city. Dragging takes over the camera. The arrow beside the sound button opens the music and rain levels.

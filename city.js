@@ -41,6 +41,9 @@ const period = 1774
 const panoramaHeight = 887
 const pixelBudget = 3840 * 2160
 const panoramaURL = id => window.embeddedPanoramas?.[id] || 'assets/' + id + '.png'
+const aiTrial = window.embeddedPanoramas
+  ? !!window.embeddedPanoramas.ai
+  : new URLSearchParams(location.search).get('ai') === '1'
 const mod = (n, d) => ((n % d) + d) % d
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
 const distance = (x, center) => mod(x - center + period / 2, period) - period / 2
@@ -115,6 +118,7 @@ class Panorama {
       x: Math.random(), y: Math.random(), z: .18 + Math.random() ** 3
     }))
     this.images = places.map(() => new Image())
+    this.useAI = aiTrial
   }
 
   async load(index) {
@@ -124,9 +128,29 @@ class Panorama {
     return img
   }
 
+  // Each decoded 4x panorama is about 96 MiB. Keep only the active one.
+  async loadUpscale(index) {
+    const id = places[index].id
+    this.upscale = null
+    this.pending?.removeAttribute('src')
+    const img = this.pending = new Image()
+    img.src = window.embeddedPanoramas?.ai[id] || 'assets/ai/' + id + '.webp'
+    try {
+      await img.decode()
+      if (this.pending !== img) return
+      this.upscale = img
+      return true
+    } catch {
+      if (this.pending === img) return false
+    } finally {
+      if (this.pending === img) this.pending = null
+    }
+  }
+
   // Apply an unsharp mask at 2x resolution, before the camera samples the view.
   // Reuse one surface across stops, keeping rain and lighting out of the filter.
   texture(index) {
+    if (this.useAI && this.upscale) return this.upscale
     const img = this.images[index]
     if (!('filter' in this.c)) return img
     if (!this.detail) {
@@ -166,6 +190,7 @@ class Panorama {
       if (Math.abs(offset + period / 2 - x) > period / 2 + this.width / scale / 2 + 25) continue
       c.save()
       c.translate(offset, 0)
+      if (img === this.upscale && d < 2) c.imageSmoothingQuality = 'medium'
       c.drawImage(img, 0, 0, period, panoramaHeight)
       if (motion) this.lights(place, time)
       c.restore()

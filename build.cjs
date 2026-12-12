@@ -9,6 +9,11 @@ const art = {}
 for(const file of assets.filter(name=>name.endsWith('.png'))) {
   art[file.slice(0,-4)] = data('assets/'+file,'image/png')
 }
+const trial = process.argv.includes('--ai')
+if (trial) {
+  art.ai = Object.fromEntries(Object.keys(art).map(id =>
+    [id, data('assets/ai/' + id + '.webp', 'image/webp')]))
+}
 const licenses = assets.filter(name=>name.endsWith('-LICENSE.txt')).map(file=>read('assets/'+file))
 const output = read('index.html')
   .replace(/<link rel="preload".*?>/, '')
@@ -16,5 +21,6 @@ const output = read('index.html')
   .replace(/<script src="([^"]+)"><\/script>/g, (_,file) => '<script>\n' + read(file) + '\n</script>')
   .replace('<body>', () => '<body>\n<script>window.embeddedPanoramas=' + JSON.stringify(art) + '</script>')
   .replace('</body>', () => '<!-- Font licenses\n' + licenses.join('\n') + '\n-->\n</body>')
-fs.writeFileSync('Seattle-2099.html',output)
-console.log('Seattle-2099.html written (' + (Buffer.byteLength(output)/1048576).toFixed(1) + ' MiB)')
+const filename = trial ? 'Seattle-2099-AI.html' : 'Seattle-2099.html'
+fs.writeFileSync(filename,output)
+console.log(filename + ' written (' + (Buffer.byteLength(output)/1048576).toFixed(1) + ' MiB)')

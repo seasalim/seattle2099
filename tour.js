@@ -130,6 +130,31 @@ function locationUI() {
   lastHeading = null
 }
 
+const quality = $('#quality')
+function showQuality() {
+  quality.textContent = scene.useAI ? 'AI 4×' : 'Standard'
+  quality.setAttribute('aria-pressed',scene.useAI)
+  dirty = true
+}
+quality.onclick = () => {
+  scene.useAI = !scene.useAI
+  showQuality()
+}
+
+async function previewUpscale(index) {
+  quality.hidden = false
+  quality.disabled = true
+  quality.textContent = 'Loading 4×'
+  const loaded = await scene.loadUpscale(index)
+  if (loaded === undefined) return // Another stop superseded this request.
+  quality.disabled = !loaded
+  if (loaded) showQuality()
+  else {
+    quality.textContent = 'Standard'
+    quality.setAttribute('aria-pressed',false)
+  }
+}
+
 async function travel(index, guided = false) {
   if (!guided) endTour()
   if (moving) return
@@ -151,8 +176,9 @@ async function travel(index, guided = false) {
     resetView()
     locationUI()
     ready = true
+    if (aiTrial) previewUpscale(index)
     update(0)
-    if (index === 0) places.forEach((_, i) => scene.load(i).catch(() => {}))
+    if (!aiTrial && index === 0) places.forEach((_, i) => scene.load(i).catch(() => {}))
   } catch (error) {
     console.error(error)
     $('#status').textContent = 'Could not load this view. Select another location or reload to retry.'
@@ -349,6 +375,7 @@ window.addEventListener('keydown', e => {
   if (e.repeat) return
   if (/^[1-5]$/.test(key)) travel(+key - 1)
   if (key === 'a') travel(here-1)
+  if (key === 'b' && aiTrial) quality.click()
   if (key === 'd') travel(here+1)
   if (key === 'm') openPanel(atlas)
   if (key === '?') openPanel(help)

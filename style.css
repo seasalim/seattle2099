@@ -41,6 +41,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-
 .glass{border-radius:28px;border:1px solid #effaff54;backdrop-filter:blur(16px);background:#07111768;height:46px;pointer-events:auto}
 .circle{width:46px;height:46px;border-radius:50%;flex-shrink:0}
 nav .glass{height:43px}
+#quality{position:absolute;right:0;top:54px;padding:0 14px;height:35px;font:12px Plex}
+#quality:before{content:"";width:7px;height:7px;border-radius:50%;background:#fff7}
+#quality[aria-pressed=true]:enabled:before{background:var(--accent);box-shadow:0 0 9px var(--accent)}
+#quality:disabled{cursor:default}
 nav .circle{width:43px}
 @media(hover:hover){.glass:hover,#list button:hover{background-color:#778e954d;border-color:#fff9}}
 .sound{position:relative}

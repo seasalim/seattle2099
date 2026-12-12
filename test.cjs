@@ -17,7 +17,8 @@ async function test() {
     page.setDefaultTimeout(4500)
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', m => { if(m.type()==='error') errors.push(m.text()) })
-    const url = pathToFileURL(path.resolve(process.argv[2] || 'index.html')).href
+    const url = pathToFileURL(path.resolve(process.argv[2] || 'index.html')).href +
+      (process.env.AI_TRIAL ? '?ai=1' : '')
     const shot = async name => {
       if (!process.env.CAPTURE) return
       fs.mkdirSync('.preview',{recursive:true})
@@ -29,11 +30,26 @@ async function test() {
       assert.equal(await page.locator('#status').textContent(),'')
       assert.equal(await page.locator('.pin').count(),4)
       assert.equal(await page.evaluate(() => scene.detailIndex),n)
+      if (await page.evaluate(() => aiTrial)) {
+        await page.waitForFunction(() => !quality.disabled)
+        assert.deepEqual(await page.evaluate(() => {
+          const image = scene.texture(here)
+          return [image.naturalWidth,image.naturalHeight]
+        }),[7096,3548])
+      }
       const prefix = await page.evaluate(()=>tour ? 'guided-' : innerWidth < 500 ? 'phone-' : 'view-')
       await shot(prefix+n)
     }
     await page.goto(url)
     await check(0)
+    if (process.env.AI_TRIAL || process.argv[2]?.endsWith('-AI.html')) {
+      await page.keyboard.press('b')
+      assert(await page.evaluate(() => scene.texture(here) === scene.detail.canvas))
+      await page.click('#quality')
+      assert(await page.evaluate(() => scene.texture(here) === scene.upscale))
+    } else {
+      assert(await page.locator('#quality').isHidden())
+    }
     await page.click('#sound')
     assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'true')
     await page.click('#mix')
