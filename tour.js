@@ -3,6 +3,8 @@ const world = $('#world')
 const scene = new Panorama(world)
 const audio = new NightScore()
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const touchInput = matchMedia('(pointer: coarse), (hover: none)')
+const hasAudio = typeof AudioContext !== 'undefined'
 const points = new Map()
 const keys = new Set()
 const pins = []
@@ -77,6 +79,20 @@ function showUI(visible) {
   $('#restore').hidden = visible
   showMixer(false)
 }
+
+// A landscape tablet can be as wide as a desktop. Keep its gesture hints on rotation.
+const shortcuts = [...document.querySelectorAll('button[title]')].map(button => [button, button.title])
+function updateHints() {
+  const touch = touchInput.matches
+  document.documentElement.classList.toggle('touch', touch)
+  $('#touchHelp').hidden = !touch
+  $('#keyboardHelp').hidden = touch
+  $('#zoomIcon').setAttribute('href', touch ? '#pinch' : '#mouse')
+  $('#zoomHint').textContent = touch ? 'Pinch to zoom' : 'Scroll to zoom'
+  for (const [button, title] of shortcuts) button.title = touch ? title.split(' (')[0] : title
+}
+touchInput.addEventListener('change', updateHints)
+updateHints()
 
 function resetView() {
   const [x,y] = places[here].view
@@ -317,10 +333,15 @@ function mixer() {
   audio.levels(+$('#music').value, +$('#rain').value)
 }
 function sound() {
+  if (!hasAudio) return
   audio.enable(!audio.playing)
   mixer()
   $('#sound').setAttribute('aria-pressed',audio.playing)
   $('#soundLabel').textContent = audio.playing ? 'Sound on' : 'Sound off'
+}
+if (!hasAudio) {
+  for (const element of document.querySelectorAll('.sound,.soundHelp')) element.hidden = true
+  $('#playTour span').textContent = 'Play tour'
 }
 $('#sound').onclick = sound
 $('#mix').onclick = () => showMixer($('#mixer').hidden)
@@ -335,6 +356,7 @@ function openPanel(dialog) {
 }
 $('#radar').onclick = $('#locations').onclick = () => openPanel(atlas)
 $('#help').onclick = () => openPanel(help)
+$('#reset').onclick = () => { help.close(); resetView() }
 $('#hide').onclick = () => { help.close(); showUI(false) }
 $('#restore').onclick = () => showUI(true)
 for (const dialog of [atlas,help]) {

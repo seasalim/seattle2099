@@ -23,13 +23,15 @@
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
     <symbol id="map" viewBox="0 0 24 24"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15"/></symbol>
     <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 7v4"/></symbol>
+    <symbol id="pinch" viewBox="0 0 24 24"><path d="M14 10l7-7m-6 0h6v6M10 14l-7 7m6 0H3v-6"/></symbol>
     <symbol id="move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3m14-6 3 3-3 3m-10 7 3 3 3-3"/></symbol>
     <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
   </svg>
   <main>
-    <canvas id="world" aria-label="Seattle at night, panoramic view. Drag or use arrow keys to look around."></canvas>
+    <canvas id="world" aria-label="Seattle at night, panoramic view. Drag to look around."></canvas>
     <div id="shade"></div>
     <div id="destinations" aria-label="Travel to a landmark"></div>
+    <div id="veil"></div>
     <header>
       <div class="brand">
         <div class="logo"><i></i>SEATTLE<span>2099</span></div>
@@ -65,7 +67,7 @@
           <button class="glass" id="locations" title="City map (M)"><svg><use href="#map"/></svg>City map</button>
         </div>
       </section>
-      <div id="tips"><svg><use href="#move"/></svg>Drag to look <b></b><svg><use href="#mouse"/></svg>Scroll to zoom</div>
+      <div id="tips"><svg><use href="#move"/></svg>Drag to look <b></b><svg><use id="zoomIcon" href="#mouse"/></svg><span id="zoomHint">Scroll to zoom</span></div>
       <button id="stopTour" class="glass"><span></span>End tour</button>
       <button id="radar" aria-label="Open city map" title="Open city map (M)">
         <canvas width="360" height="360"></canvas>
@@ -73,7 +75,6 @@
     </footer>
     <button class="circle glass" id="restore" title="Show controls (H)" aria-label="Show controls" hidden><svg><use href="#eye"/></svg></button>
     <div id="status" role="status"></div>
-    <div id="veil"></div>
   </main>
   <dialog id="atlas" class="panel">
     <div class="atlasLayout">
@@ -81,7 +82,7 @@
         <div class="eyebrow">Seattle 2099</div>
         <h2>City map</h2>
         <div id="list"></div>
-        <button id="playTour"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></svg>Play tour with sound</button>
+        <button id="playTour"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></svg><span>Play tour with sound</span></button>
       </section>
       <div id="chart">
         <canvas width="1100" height="1400"></canvas>
@@ -93,19 +94,32 @@
     <button class="circle glass close" aria-label="Close controls"><svg><use href="#close"/></svg></button>
     <div class="eyebrow">Seattle 2099</div>
     <h2>Controls</h2>
-    <p>Drag to explore the skyline. Select a glowing diamond to travel to another location.</p>
-    <ul>
-      <li>Look around<span>Drag · Arrow keys</span></li>
-      <li>Zoom<span>Scroll · Pinch · + / −</span></li>
-      <li>Previous / next<span>A / D</span></li>
-      <li>Go to location<span>1 – 5</span></li>
-      <li>Reset view<span>R</span></li>
-      <li>City map<span>M</span></li>
-      <li>Tour with sound<span>T</span></li>
-      <li>Sound<span>S</span></li>
-      <li>Hide controls<span>H</span></li>
-      <li class="fullscreenHelp">Fullscreen<span>F</span></li>
-    </ul>
+    <div id="touchHelp" hidden>
+      <p>Drag with one finger to look around. Pinch with two fingers to zoom.</p>
+      <ul>
+        <li><svg><use href="#arrow"/></svg>Tap an arrow to switch stops.</li>
+        <li><i class="diamond"></i>Tap a diamond to visit a landmark.</li>
+        <li><svg><use href="#map"/></svg>Open City map to pick a stop or start a guided tour.</li>
+        <li class="soundHelp"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>Tap the waveform for sound. Tap the arrow beside it to adjust music and rain.</li>
+        <li><svg><use href="#eye"/></svg>Tap the eye to bring hidden controls back.</li>
+      </ul>
+      <button id="reset" class="glass">Reset view</button>
+    </div>
+    <div id="keyboardHelp">
+      <p>Drag to explore the skyline. Select a glowing diamond to travel to another location.</p>
+      <ul>
+        <li>Look around<span>Drag · Arrow keys</span></li>
+        <li>Zoom<span>Scroll · Pinch · + / −</span></li>
+        <li>Previous / next<span>A / D</span></li>
+        <li>Go to location<span>1 – 5</span></li>
+        <li>Reset view<span>R</span></li>
+        <li>City map<span>M</span></li>
+        <li>Guided tour<span>T</span></li>
+        <li class="soundHelp">Sound<span>S</span></li>
+        <li>Hide controls<span>H</span></li>
+        <li class="fullscreenHelp">Fullscreen<span>F</span></li>
+      </ul>
+    </div>
     <button id="hide">Hide controls <svg><use href="#eye"/></svg></button>
   </dialog>
   <script src="score.js"></script>

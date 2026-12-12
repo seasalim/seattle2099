@@ -4,6 +4,55 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 
+async function checkTouchControls(browser, url, errors) {
+  const tablet = await browser.newPage({
+    viewport:{width:834,height:1194}, isMobile:true, hasTouch:true, reducedMotion:'reduce'
+  })
+  await tablet.context().setOffline(true)
+  tablet.on('pageerror', error => errors.push(error.message))
+  tablet.setDefaultTimeout(6000)
+  await tablet.goto(url)
+  await tablet.waitForFunction(() => ready && !moving)
+  await tablet.tap('#locations')
+  await tablet.tap('#playTour')
+
+  // Check actual hit targets with the tour running, including after rotation.
+  for (const [width,height] of [[834,1194],[1194,834],[768,1024],[375,667],[320,480],[834,1194]]) {
+    await tablet.setViewportSize({width,height})
+    await tablet.waitForFunction(w => scene.width === w, width)
+    const blocked = await tablet.evaluate(() =>
+      ['prev','next','locations','radar','stopTour','help','sound','mix'].filter(id => {
+        const button = document.getElementById(id)
+        const r = button.getBoundingClientRect()
+        return !button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+      }))
+    assert.deepEqual(blocked,[],`Unreachable controls at ${width} × ${height}`)
+    if (width === 1194) assert.equal(await tablet.innerText('#zoomHint'),'Pinch to zoom')
+  }
+  await tablet.tap('#next')
+  await tablet.waitForFunction(() => !tour && !moving && here === 1)
+  const session = await tablet.context().newCDPSession(tablet)
+  const pinch = (type,...xs) => session.send('Input.dispatchTouchEvent',{
+    type, touchPoints:xs.map((x,id) => ({x,y:260,id}))
+  })
+  await pinch('touchStart',360,460)
+  await pinch('touchMove',300,520)
+  await pinch('touchEnd')
+  await tablet.waitForFunction(() => camera.zoom > 1)
+  await tablet.tap('#help')
+  assert.match(await tablet.innerText('#instructions'),/Pinch with two fingers/)
+  assert(await tablet.isHidden('#keyboardHelp'))
+  assert.equal(await tablet.getAttribute('#prev','title'),'Previous location')
+  await tablet.tap('#reset')
+  await tablet.waitForFunction(() => !help.open && camera.zoom === 1)
+  await tablet.tap('#help')
+  await tablet.tap('#hide')
+  assert(await tablet.isHidden('footer'))
+  await tablet.tap('#restore')
+  assert(await tablet.isVisible('#prev'))
+  await tablet.close()
+}
+
 async function test() {
   const browser = await chromium.launch({channel:'chrome', headless:true})
   const errors = []
@@ -91,6 +140,8 @@ async function test() {
     assert(await page.locator('header').isHidden())
     await page.keyboard.press('Escape')
     await page.click('#help')
+    assert(await page.isVisible('#keyboardHelp'))
+    assert(await page.isHidden('#touchHelp'))
     await shot('controls')
     await page.keyboard.press('Escape')
     await page.keyboard.press('s')
@@ -141,6 +192,7 @@ async function test() {
     await hires.waitForFunction(() => scene.width === 1920)
     assert.deepEqual(await resolution(),[3840,2160])
     await hires.close()
+    await checkTouchControls(browser,url,errors)
     assert.deepEqual(errors,[])
     console.log('All tour checks passed.')
   } finally {

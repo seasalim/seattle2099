@@ -9,13 +9,14 @@
 body,h1,h2,p,ul{margin:0}
 body{user-select:none;overflow:hidden;-webkit-tap-highlight-color:transparent}
 main,#world,#shade,#veil,#destinations{position:absolute;inset:0;overflow:hidden;width:100%;height:100%}
+main{height:100dvh}
 #world{cursor:grab;touch-action:none}
 #world:active{cursor:grabbing}
 #shade,#veil,#destinations,header,footer{pointer-events:none}
 #shade{background:linear-gradient(#020609d9,transparent 21%,transparent 63%,#02060938 73%,#010609ed 100%),radial-gradient(ellipse at center,transparent 47%,#01060a42 100%)}
 #veil{background:#010509;transition:opacity .34s}
 #status{position:absolute;bottom:25%;width:100%;text-align:center;pointer-events:none}
-header,footer{position:absolute;inset:auto var(--pad);display:flex;justify-content:space-between;text-shadow:0 1px 9px #020407aa;transition:opacity .25s}
+header,footer{position:absolute;left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right));display:flex;justify-content:space-between;text-shadow:0 1px 9px #020407aa;transition:opacity .25s}
 header{top:max(4vh,26px,env(safe-area-inset-top));align-items:flex-start;z-index:2}
 footer{bottom:max(5vh,32px,env(safe-area-inset-bottom));align-items:flex-end}
 .logo{font:clamp(17px,1.55vw,26px)/1 Orbitron,sans-serif;letter-spacing:.04em;display:flex;align-items:center;transform:skewX(-10deg);margin-left:4px}
@@ -39,6 +40,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 button:active{scale:.96}
 svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px}
 .glass{border-radius:28px;border:1px solid #effaff54;backdrop-filter:blur(16px);background:#07111768;height:46px;pointer-events:auto}
+.touch .glass{background:#071117cf;backdrop-filter:none}
+.touch button{touch-action:manipulation}
 .circle{width:46px;height:46px;border-radius:50%;flex-shrink:0}
 nav .glass{height:43px}
 #quality{position:absolute;right:0;top:54px;padding:0 14px;height:35px;font:12px Plex}
@@ -53,6 +56,10 @@ nav .circle{width:43px}
 #mix:before{content:"";width:1px;height:15px;background:#fff4}
 #mix svg{width:14px}
 #mix[aria-expanded=true] svg{transform:rotate(180deg)}
+@media(min-width:651px){
+ .touch :is(nav .glass,#quality,.close){height:44px}
+ .touch :is(nav .circle,.close,#mix){width:44px}
+}
 .wave{gap:2.5px;height:18px}
 .wave i{background:currentColor;width:2px;height:6px;border-radius:2px}
 .wave i:nth-child(2){height:13px;animation-delay:-.35s!important}
@@ -86,7 +93,7 @@ h1{font-size:clamp(36px,3.7vw,76px);line-height:1.1;font-weight:600;letter-spaci
 .pin:is(:hover,:focus-visible) span{opacity:1;transform:none}
 .pin:is(:hover,:focus-visible) i{background:var(--accent);border-color:var(--accent);scale:1.1}
 .hidden :is(header,footer,#shade,#destinations){visibility:hidden;opacity:0}
-#restore{position:absolute;right:var(--pad);top:4vh;opacity:.45}
+#restore{position:absolute;right:max(var(--pad),env(safe-area-inset-right));top:max(4vh,env(safe-area-inset-top));opacity:.75}
 #restore:hover{opacity:1}
 .panel{background:#091217f5;border:1px solid #d0f4ff36;border-radius:21px;box-shadow:0 20px 60px #0006;color:#fff;backdrop-filter:blur(24px)}
 dialog{padding:0;width:min(92vw,464px);max-height:92dvh}
@@ -98,6 +105,10 @@ h2{margin:7px 0 22px;font-size:36px;letter-spacing:-.04em;font-weight:600}
 ul{list-style:none;padding:0;margin:18px 0}
 li{display:flex;justify-content:space-between;border-top:1px solid #fff2;padding:10px 0;font-size:14px}
 li span{color:#bed6de}
+#touchHelp li{justify-content:flex-start;align-items:center;gap:15px;line-height:1.45;padding:13px 0}
+#touchHelp li>:first-child{flex:none;color:var(--accent)}
+.diamond{width:15px;height:15px;margin:0 3px;border:2px solid;border-radius:3px;transform:rotate(45deg)}
+#reset{width:100%;margin-bottom:10px}
 #hide,#playTour{width:100%;background:var(--accent);color:#120806;height:44px;border-radius:30px}
 #playTour{margin-top:18px}
 #playTour svg{width:16px}
@@ -106,9 +117,8 @@ li span{color:#bed6de}
 #stopTour span{width:10px;height:10px;border-radius:2px;background:var(--accent)}
 .touring #stopTour{display:flex}
 .touring :is(#tips,#destinations){display:none}
-@media(max-width:950px){
- .touring .actions{visibility:hidden}
- .touring #stopTour{left:0;transform:none;height:40px}
+@media(max-width:720px){
+ #stopTour{left:0;bottom:calc(100% + 14px);transform:none;height:42px}
 }
 #atlas{width:min(94vw,905px)}
 .atlasLayout{display:grid;grid-template-columns:45% 55%}
@@ -166,12 +176,15 @@ li span{color:#bed6de}
  h1{max-width:67vw}
 }
 @media(max-height:540px){
- header{top:16px}
- footer{bottom:16px}
+ header{top:max(16px,env(safe-area-inset-top))}
+ footer{bottom:max(16px,env(safe-area-inset-bottom))}
  #radar{width:110px}
  .actions button{height:37px}
  .actions .circle{width:37px}
  h1{font-size:28px;margin:6px 0 11px}
  .weather{margin-top:5px}
+}
+@media(max-width:480px) and (max-height:540px){
+ #radar{width:clamp(72px,21vw,94px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
