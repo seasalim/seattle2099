@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#04141b" />
     <title>Market Overlook · Seattle 2099</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="/world/assets/index-BtPxAeXf.js"></script>
+    <script type="module" crossorigin src="/world/assets/index-Drtss_Y4.js"></script>
     <link rel="modulepreload" crossorigin href="/world/assets/rolldown-runtime-B8xr6ykz.js">
     <link rel="modulepreload" crossorigin href="/world/assets/three-pk1V99Yq.js">
-    <link rel="stylesheet" crossorigin href="/world/assets/index-BqB_6_Qq.css">
+    <link rel="stylesheet" crossorigin href="/world/assets/index-WPdfUdbt.css">
   </head>
   <body>
     <canvas id="scene" aria-label="Walk along a rooftop terrace above Pike Place Market."></canvas>
@@ -29,6 +29,14 @@
         </button>
         <button id="home" title="Return to starting view" aria-label="Return to starting view">
           <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" /></svg>
+        </button>
+        <button id="settings" title="Controls" aria-label="Controls" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10" />
+            <circle cx="9" cy="6" r="2" />
+            <circle cx="15" cy="12" r="2" />
+            <circle cx="9" cy="18" r="2" />
+          </svg>
         </button>
         <button
           id="stats"
@@ -54,7 +62,7 @@
         <h1>Market Overlook</h1>
       </div>
       <div id="keys">
-        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk <kbd class="shift">Shift</kbd> Run
         <svg viewBox="0 0 24 24">
           <rect x="5" y="2" width="14" height="20" rx="7" />
           <path d="M12 7v3" />
@@ -78,6 +86,13 @@
         <svg viewBox="0 0 24 24"><path d="M6 12Q14 1 22 12Q14 23 6 12L2 16V8Z M16 11h1" /></svg>
         Call for a fish toss <kbd>E</kbd>
       </button>
+      <button id="bao" hidden>
+        <svg viewBox="0 0 24 24">
+          <path d="M2 16C2 6 22 6 22 16Q22 21 12 21T2 16ZM8 12l2-2m6 2-2-2M9 6Q7 4 9 2m6 4q-2-2 0-4" />
+        </svg>
+        Buy a hom bow <kbd>E</kbd>
+      </button>
+      <div id="receipt" role="status" hidden></div>
       <button id="order" hidden>
         <svg viewBox="0 0 24 24">
           <path d="M2 12h20q-1 9-10 9T2 12zm6-3Q6 8 8 6t0-3m5 6q-2-1 0-3t0-3m3 9 6-9m-9 9 7-9" />
@@ -99,21 +114,58 @@
       <button id="leave" hidden>Return to pier <kbd>E</kbd></button>
       <div id="reply" role="status" hidden></div>
     </div>
+    <dialog id="bakery-menu" aria-labelledby="menu-title">
+      <form method="dialog">
+        <button class="dismiss" aria-label="Close pastry menu">×</button>
+        <p>SEATTLE MOON PASTRY</p>
+        <h2 id="menu-title">Hot hom bows</h2>
+        <div>Choose a filling · 5 credits each</div>
+        <section>
+          <button autofocus>BBQ pork</button>
+          <button>Chicken</button>
+          <button>Curried beef</button>
+          <button>Vegetarian</button>
+        </section>
+      </form>
+    </dialog>
+    <dialog id="preferences" aria-labelledby="controls-title">
+      <form method="dialog">
+        <button aria-label="Close controls" class="dismiss">×</button>
+        <p>SEATTLE 2099</p>
+        <h2 id="controls-title">Controls</h2>
+        <fieldset>
+          <legend>Vertical look</legend>
+          <label
+            ><input name="look" value="normal" type="radio" checked />Normal<small
+              >Drag up to look up</small
+            ></label
+          >
+          <label
+            ><input name="look" value="inverted" type="radio" />Inverted<small>Drag up to look down</small></label
+          >
+        </fieldset>
+        <div class="keyboard-help">
+          Walk with WASD. Hold Shift to run. Drag or use the arrow keys to look around.
+        </div>
+        <div class="touch-help">Drag the circle to walk. Drag anywhere else to look around.</div>
+        <button class="done">Done</button>
+      </form>
+    </dialog>
     <dialog id="network" aria-labelledby="network-title">
       <form method="dialog">
         <button aria-label="Close map" class="dismiss">×</button>
-        <p>NIGHT SERVICE &nbsp; / &nbsp; 2099</p>
-        <h2 id="network-title">Across Seattle</h2>
+        <p>ROUTE MAP</p>
+        <h2 id="network-title">Fast travel</h2>
         <ol>
-          <li>Pier 57 <small>Great Wheel</small></li>
-          <li>Pike Hillclimb <small>Waterfront crossing</small></li>
-          <li>Post Alley <small>Gum Wall</small></li>
-          <li>Main Arcade <small>Paper Tides</small></li>
-          <li>Pike Place After Dark <small>Market clock</small></li>
-          <li>Westlake Plaza <small>Monorail</small></li>
-          <li>Seattle Center <small>Space Needle</small></li>
+          <li data-stop="pier">Pier 57 <small>Great Wheel</small></li>
+          <li data-stop="hill">Pike Hillclimb <small>Waterfront crossing</small></li>
+          <li data-stop="alley">Post Alley <small>Gum Wall</small></li>
+          <li data-stop="arcade">Main Arcade <small>Paper Tides</small></li>
+          <li data-stop="street">Pike Place After Dark <small>Market clock</small></li>
+          <li data-stop="westlake">Westlake Plaza <small>Monorail</small></li>
+          <li data-stop="center">Seattle Center <small>Space Needle</small></li>
         </ol>
-        <div id="route-note"></div>
+        <div id="route-note" role="status"></div>
         <a class="panoramas" href="/">← Back to panoramas</a>
       </form>
     </dialog>
@@ -157,7 +209,7 @@
           document.body.classList.add('arriving')
           status.dataset.place = names.get(stop)
           status.textContent = 'Loading the walk…'
-        } else if (stop !== 'market' || params.has('street') || params.has('arcade')) {
+        } else if (stop !== 'market' || params.has('street') || params.has('arcade') || params.has('bakery')) {
           status.textContent = 'Loading ' + names.get(stop) + '…'
         }
       }
