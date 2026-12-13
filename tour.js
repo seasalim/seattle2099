@@ -147,6 +147,32 @@ function locationUI() {
 }
 
 const quality = $('#quality')
+const saveData = $('#saveData')
+const onlineTour = saveData && location.protocol !== 'file:'
+if (onlineTour) {
+  const key = 'seattle2099.saveData'
+  try {
+    saveData.checked = localStorage.getItem(key) === '1'
+  } catch {
+    // Blocked storage leaves the setting available for this visit.
+  }
+  saveData.parentElement.hidden = false
+  scene.useAI = !saveData.checked
+  saveData.onchange = () => {
+    scene.useAI = !saveData.checked
+    if (saveData.checked) {
+      scene.clearUpscale()
+      quality.hidden = true
+      dirty = true
+    } else if (ready && !moving) loadDetail(here)
+    try {
+      localStorage.setItem(key, saveData.checked ? '1' : '0')
+    } catch {
+      // The current page already has the selected quality.
+    }
+  }
+}
+
 function showQuality() {
   quality.textContent = scene.useAI ? 'AI 4×' : 'Standard'
   quality.setAttribute('aria-pressed',scene.useAI)
@@ -157,7 +183,12 @@ quality.onclick = () => {
   showQuality()
 }
 
-async function previewUpscale(index) {
+async function loadDetail(index) {
+  // Only the explicit comparison link and the AI offline edition show the badge.
+  if (!aiTrial) {
+    if (await scene.loadUpscale(index)) dirty = true
+    return
+  }
   quality.hidden = false
   quality.disabled = true
   quality.textContent = 'Loading 4×'
@@ -197,11 +228,12 @@ async function travel(index, guided = false, savedView) {
     }
     locationUI()
     ready = true
-    if (aiTrial) previewUpscale(index)
+    if (onlineTour ? !saveData.checked : aiTrial) loadDetail(index)
     update(0)
-    if (!aiTrial && index === 0) places.forEach((_, i) => scene.load(i).catch(() => {}))
+    if (!onlineTour && !aiTrial && index === 0) places.forEach((_, i) => scene.load(i).catch(() => {}))
   } catch (error) {
     console.error(error)
+    if (onlineTour && ready && scene.useAI && !scene.pending && !scene.upscale) loadDetail(here)
     $('#status').textContent = 'Could not load this view. Select another location or reload to retry.'
   } finally {
     $('#veil').style.opacity = 0
@@ -402,7 +434,7 @@ window.addEventListener('keydown', e => {
   if (e.repeat) return
   if (/^[1-5]$/.test(key)) travel(+key - 1)
   if (key === 'a') travel(here-1)
-  if (key === 'b' && aiTrial) quality.click()
+  if (key === 'b' && !quality.hidden) quality.click()
   if (key === 'd') travel(here+1)
   if (key === 'm') openPanel(atlas)
   if (key === '?') openPanel(help)

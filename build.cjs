@@ -17,10 +17,9 @@ if (trial) {
 const licenses = assets.filter(name=>name.endsWith('-LICENSE.txt')).map(file=>read('assets/'+file))
 const output = read('index.html')
   .replace(/^.* data-online[ >].*\r?\n/gm, '')
-  .replace('tour.js?v=walk', 'tour.js')
   .replace(/<link rel="preload".*?>/, '')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>')
-  .replace(/<script src="([^"]+)"><\/script>/g, (_,file) => '<script>\n' + read(file) + '\n</script>')
+  .replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g, (_,file) => '<script>\n' + read(file) + '\n</script>')
   .replace('<body>', () => '<body>\n<script>window.embeddedPanoramas=' + JSON.stringify(art) + '</script>')
   .replace('</body>', () => '<!-- Font licenses\n' + licenses.join('\n') + '\n-->\n</body>')
 const filename = trial ? 'Seattle-2099-AI.html' : 'Seattle-2099.html'

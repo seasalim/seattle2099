@@ -7,7 +7,7 @@
   <title>Seattle 2099 — Night Tour</title>
   <link rel="preload" as="image" href="assets/market.png">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="walk.css" data-online>
+  <link rel="stylesheet" href="walk.css?v=detail" data-online>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff503d' d='M9 6h6L6 26H0zm8 0h6l-9 20H8zm8 0h6l-9 20h-6z'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -123,12 +123,13 @@
         <li class="fullscreenHelp">Fullscreen<span>F</span></li>
       </ul>
     </div>
+    <label class="data-saving" data-online hidden><input type="checkbox" id="saveData" autocomplete="off"><span>Save data<small>Use standard images instead of 4× detail.</small></span></label>
     <button id="hide">Hide controls <svg><use href="#eye"/></svg></button>
   </dialog>
   <script src="score.js"></script>
-  <script src="city.js"></script>
+  <script src="city.js?v=detail"></script>
   <script src="map.js"></script>
   <script src="walk.js" data-online></script>
-  <script src="tour.js?v=walk"></script>
+  <script src="tour.js?v=detail"></script>
 </body>
 </html>

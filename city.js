@@ -129,10 +129,15 @@ class Panorama {
   }
 
   // Each decoded 4x panorama is about 96 MiB. Keep only the active one.
-  async loadUpscale(index) {
-    const id = places[index].id
+  clearUpscale() {
     this.upscale = null
     this.pending?.removeAttribute('src')
+    this.pending = null
+  }
+
+  async loadUpscale(index) {
+    const id = places[index].id
+    this.clearUpscale()
     const img = this.pending = new Image()
     img.src = window.embeddedPanoramas?.ai[id] || 'assets/ai/' + id + '.webp'
     try {

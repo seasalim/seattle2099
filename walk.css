@@ -13,6 +13,22 @@
 .touring .walk { display: none }
 #atlas .walk { margin-top: 18px; width: 100%; padding: 0 6px; white-space: normal }
 #atlas .walk + #playTour { margin-top: 9px }
+.data-saving {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 0 0 14px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.data-saving input { width: 20px; height: 20px; margin: 0; accent-color: #87f3dd; cursor: pointer }
+.data-saving small { display: block; margin-top: 3px; color: #bed6de; line-height: 1.4 }
+@media (max-height: 820px) {
+  #keyboardHelp li { padding-block: 7px }
+  #keyboardHelp ul { margin-block: 12px }
+  #instructions:has(#keyboardHelp:not([hidden])) { padding-block: 28px }
+}
 #departure {
   position: fixed;
   inset: 0;

@@ -1,18 +1,18 @@
 # Seattle 2099
 
-[Explore Seattle 2099](https://seasalim.github.io/seattle2099/) in a modern browser. Press **T** to start the guided tour with the original synth score.
+[Explore Seattle 2099](https://seattle2099.com/) in a modern browser. Press **T** to start the guided tour with the original synth score.
 
 To run it locally, open `index.html` with the adjacent assets, scripts and stylesheet. For a portable offline copy, run `npm run build` and copy the resulting `Seattle-2099.html` to any computer.
 
 The city is fictional. Its five linked 360° panoramas take you from Pike Place Market through Post Alley, Pier 57 and Westlake Station to the Space Needle. The compass, street map, clock and weather are part of the setting.
 
-The renderer follows your display's pixel density up to the pixel count of a 4K frame (3840 × 2160). Browsers with Canvas 2D filter support sharpen the current panorama once per stop at 2× its original dimensions. Other browsers draw the original artwork directly. Both use the same five PNGs.
+## Panorama quality
 
-## AI upscaling preview
+The online tour starts with the standard image, then automatically loads the 7096 × 3548 version of the active stop. The canvas follows the display's pixel density up to a 4K frame (3840 × 2160). If the larger file is unavailable, the standard panorama stays on screen. Browsers with Canvas 2D filters sharpen the standard image once per stop.
 
-Open [the trial](https://seasalim.github.io/seattle2099/?ai=1) in a browser or run `npm run build -- --ai` and open `Seattle-2099-AI.html`. Once the **AI 4×** button lights up, click it or press **B** to switch between the two versions without moving the camera. The standard view remains available while the larger image loads.
+Open **? → Controls → Save data** to skip the extra 2.5–4.3 MB per stop. The choice is saved in this browser when storage is available. Turn it off to restore 4× detail. The [comparison link](https://seattle2099.com/?ai=1) also respects this choice. With Save data off, that link adds a button and the **B** shortcut to compare both versions at the same angle.
 
-The five WebPs in `assets/ai` were generated locally from the original PNGs with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) using `realesrgan-x4plus` at 4×, then encoded at quality 91. Only the trial uses these 7096 × 3548 images. Run `node test.cjs Seattle-2099-AI.html` after building to test the standalone comparison.
+The five WebPs in `assets/ai` were generated locally from the original PNGs with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) using `realesrgan-x4plus` at 4×, then encoded at quality 91. Opening `index.html` directly or building `Seattle-2099.html` uses the standard artwork. Run `npm run build -- --ai` for the standalone comparison edition and `node test.cjs Seattle-2099-AI.html` to test it.
 
 ## Explore
 
