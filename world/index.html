@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#04141b" />
     <title>Market Overlook · Seattle 2099</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="/world/assets/index-jIEK2YJw.js"></script>
+    <script type="module" crossorigin src="/world/assets/index-DJPItmg5.js"></script>
     <link rel="modulepreload" crossorigin href="/world/assets/rolldown-runtime-B8xr6ykz.js">
     <link rel="modulepreload" crossorigin href="/world/assets/three-CtLoLJUb.js">
-    <link rel="stylesheet" crossorigin href="/world/assets/index-DBpJ4wtC.css">
+    <link rel="stylesheet" crossorigin href="/world/assets/index-v9hwkn2S.css">
   </head>
   <body>
     <canvas id="scene" aria-label="Walk along a rooftop terrace above Pike Place Market."></canvas>
@@ -58,7 +58,13 @@
         </svg>
         Drag to look
       </div>
-      <div id="stick" aria-label="Drag to walk"><div></div></div>
+      <div id="stick" aria-label="Drag to walk">
+        <div></div>
+        <svg aria-hidden="true" viewBox="0 0 100 100">
+          <path d="M44 15l6-6 6 6M44 85l6 6 6-6M15 44l-6 6 6 6M85 44l6 6-6 6" />
+        </svg>
+        <span aria-hidden="true">Drag to walk</span>
+      </div>
       <div id="gesture">Drag to look</div>
     </footer>
     <div id="encounter">
