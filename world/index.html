@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#04141b" />
+    <title>Market Overlook · Seattle 2099</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="/world/assets/index-DweHR1UL.js"></script>
+    <link rel="modulepreload" crossorigin href="/world/assets/rolldown-runtime-B8xr6ykz.js">
+    <link rel="modulepreload" crossorigin href="/world/assets/three-CtLoLJUb.js">
+    <link rel="stylesheet" crossorigin href="/world/assets/index-Rxep4zK_.css">
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Walk along a rooftop terrace above Pike Place Market."></canvas>
+    <div id="shade"></div>
+    <header>
+      <div class="brand"><i></i>SEATTLE<span>2099</span></div>
+      <nav aria-label="Scene controls">
+        <button hidden id="sound" title="Enable sound" aria-label="Enable sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-4v14l-5-4H3z" />
+            <path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14" />
+            <path class="off" d="m16 10 5 5m0-5-5 5" />
+          </svg>
+        </button>
+        <button id="home" title="Return to starting view" aria-label="Return to starting view">
+          <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" /></svg>
+        </button>
+        <button
+          id="stats"
+          title="Performance"
+          aria-label="Performance"
+          aria-controls="report"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5" /></svg>
+        </button>
+        <button id="hide" title="Toggle interface" aria-label="Toggle interface" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 12q10-16 20 0-10 16-20 0Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <div id="report" hidden></div>
+      </nav>
+    </header>
+    <footer>
+      <div class="place">
+        <p>PIKE PLACE MARKET</p>
+        <h1>Market Overlook</h1>
+      </div>
+      <div id="keys">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk
+        <svg viewBox="0 0 24 24">
+          <rect x="5" y="2" width="14" height="20" rx="7" />
+          <path d="M12 7v3" />
+        </svg>
+        Drag to look
+      </div>
+      <div id="stick" aria-label="Drag to walk"><div></div></div>
+      <div id="gesture">Drag to look</div>
+    </footer>
+    <div id="encounter">
+      <button id="toss" hidden>
+        <svg viewBox="0 0 24 24"><path d="M6 12Q14 1 22 12Q14 23 6 12L2 16V8Z M16 11h1" /></svg>
+        Call for a fish toss <kbd>E</kbd>
+      </button>
+      <button id="order" hidden>
+        <svg viewBox="0 0 24 24">
+          <path d="M2 12h20q-1 9-10 9T2 12zm6-3Q6 8 8 6t0-3m5 6q-2-1 0-3t0-3m3 9 6-9m-9 9 7-9" />
+        </svg>
+        Order miso ramen <kbd>E</kbd>
+      </button>
+      <button id="mark" hidden>
+        <svg viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z" /></svg>
+        Leave a glowing heart <kbd>E</kbd>
+      </button>
+      <button id="board" hidden>
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="10" r="8" />
+          <path d="M6 22 12 10 18 22M12 2v8M4 10h16" />
+        </svg>
+        <span>Ride the Great Wheel</span> <kbd>E</kbd>
+      </button>
+      <button id="leave" hidden>Return to pier <kbd>E</kbd></button>
+      <div id="reply" role="status" hidden></div>
+    </div>
+    <div id="status" role="status">Loading Market Overlook…</div>
+  </body>
+</html>
