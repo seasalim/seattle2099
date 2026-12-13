@@ -6,10 +6,10 @@
     <meta name="theme-color" content="#04141b" />
     <title>Market Overlook · Seattle 2099</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="/world/assets/index-DJPItmg5.js"></script>
+    <script type="module" crossorigin src="/world/assets/index-BtPxAeXf.js"></script>
     <link rel="modulepreload" crossorigin href="/world/assets/rolldown-runtime-B8xr6ykz.js">
-    <link rel="modulepreload" crossorigin href="/world/assets/three-CtLoLJUb.js">
-    <link rel="stylesheet" crossorigin href="/world/assets/index-v9hwkn2S.css">
+    <link rel="modulepreload" crossorigin href="/world/assets/three-pk1V99Yq.js">
+    <link rel="stylesheet" crossorigin href="/world/assets/index-BqB_6_Qq.css">
   </head>
   <body>
     <canvas id="scene" aria-label="Walk along a rooftop terrace above Pike Place Market."></canvas>
@@ -17,6 +17,9 @@
     <header>
       <div class="brand"><i></i>SEATTLE<span>2099</span></div>
       <nav aria-label="Scene controls">
+        <button hidden id="guide" title="Route map (M)" aria-label="Route map" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17" /></svg>
+        </button>
         <button hidden id="sound" title="Enable sound" aria-label="Enable sound" aria-pressed="false">
           <svg viewBox="0 0 24 24">
             <path d="M3 9h4l5-4v14l-5-4H3z" />
@@ -68,6 +71,9 @@
       <div id="gesture">Drag to look</div>
     </footer>
     <div id="encounter">
+      <button id="aurora" hidden><span>Play the fountain</span> <kbd>E</kbd></button>
+      <button id="consult" hidden aria-pressed="false"><span>Check departures</span> <kbd>E</kbd></button>
+      <button id="travel" hidden><span></span> <kbd>E</kbd></button>
       <button id="toss" hidden>
         <svg viewBox="0 0 24 24"><path d="M6 12Q14 1 22 12Q14 23 6 12L2 16V8Z M16 11h1" /></svg>
         Call for a fish toss <kbd>E</kbd>
@@ -78,6 +84,7 @@
         </svg>
         Order miso ramen <kbd>E</kbd>
       </button>
+      <button id="whale" hidden>Light a paper whale <kbd>E</kbd></button>
       <button id="mark" hidden>
         <svg viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z" /></svg>
         Leave a glowing heart <kbd>E</kbd>
@@ -92,6 +99,68 @@
       <button id="leave" hidden>Return to pier <kbd>E</kbd></button>
       <div id="reply" role="status" hidden></div>
     </div>
+    <dialog id="network" aria-labelledby="network-title">
+      <form method="dialog">
+        <button aria-label="Close map" class="dismiss">×</button>
+        <p>NIGHT SERVICE &nbsp; / &nbsp; 2099</p>
+        <h2 id="network-title">Across Seattle</h2>
+        <ol>
+          <li>Pier 57 <small>Great Wheel</small></li>
+          <li>Pike Hillclimb <small>Waterfront crossing</small></li>
+          <li>Post Alley <small>Gum Wall</small></li>
+          <li>Main Arcade <small>Paper Tides</small></li>
+          <li>Pike Place After Dark <small>Market clock</small></li>
+          <li>Westlake Plaza <small>Monorail</small></li>
+          <li>Seattle Center <small>Space Needle</small></li>
+        </ol>
+        <div id="route-note"></div>
+        <a class="panoramas" href="/">← Back to panoramas</a>
+      </form>
+    </dialog>
+    <dialog id="tickets" aria-labelledby="dest">
+      <form method="dialog">
+        <p>MONORAIL &nbsp; / &nbsp; NEXT STOP</p>
+        <h2 id="dest"></h2>
+        <button id="express" type="button">Ride the monorail</button>
+        <button id="direct" type="button">Travel without motion</button>
+        <button value="cancel">Stay here</button>
+      </form>
+    </dialog>
     <div id="status" role="status">Loading Market Overlook…</div>
+    <a id="exit" class="panoramas" href="/">← Back to panoramas</a>
+    <script>
+      // Make the return trip work even before the 3D module arrives.
+      {
+        const params = new URLSearchParams(location.search)
+        const from = params.get('from')
+        const names = new Map([
+          ['market', 'Pike Place Market'],
+          ['alley', 'Post Alley'],
+          ['pier', 'Pier 57'],
+          ['station', 'Westlake Station'],
+          ['needle', 'Space Needle']
+        ])
+        const stop = params.has('center')
+          ? 'needle'
+          : params.has('westlake')
+            ? 'station'
+            : params.has('pier') || params.has('hill')
+              ? 'pier'
+              : params.has('alley')
+                ? 'alley'
+                : 'market'
+        const exit = document.getElementById('exit')
+        const status = document.getElementById('status')
+        exit.href = '/?stop=' + stop
+        if (from && names.has(from)) {
+          exit.href = '/?resume=' + from + (params.get('ai') === '1' ? '&ai=1' : '')
+          document.body.classList.add('arriving')
+          status.dataset.place = names.get(stop)
+          status.textContent = 'Loading the walk…'
+        } else if (stop !== 'market' || params.has('street') || params.has('arcade')) {
+          status.textContent = 'Loading ' + names.get(stop) + '…'
+        }
+      }
+    </script>
   </body>
 </html>

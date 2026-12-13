@@ -171,7 +171,7 @@ async function previewUpscale(index) {
   }
 }
 
-async function travel(index, guided = false) {
+async function travel(index, guided = false, savedView) {
   if (!guided) endTour()
   if (moving) return
   atlas.close()
@@ -190,6 +190,11 @@ async function travel(index, guided = false) {
     await Promise.all([scene.load(index), wait(duration)])
     here = index
     resetView()
+    if (savedView) {
+      camera.x = savedView.x
+      camera.y = savedView.y
+      camera.target = camera.zoom = clamp(savedView.zoom, scene.minZoom, 2.6)
+    }
     locationUI()
     ready = true
     if (aiTrial) previewUpscale(index)
@@ -377,7 +382,7 @@ document.onfullscreenchange = () => {
 if (!document.fullscreenEnabled) $('#full').hidden = $('.fullscreenHelp').hidden = true
 
 window.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return
+  if ($('main').inert || e.metaKey || e.ctrlKey || e.altKey) return
   const key = e.key.toLowerCase()
   if (atlas.open || help.open) {
     if (atlas.open && key === 'm') atlas.close()
@@ -419,5 +424,6 @@ setInterval(() => {
 size()
 buildCompass()
 wireMap()
-travel(0)
+if (typeof launchTour === 'function') launchTour()
+else travel(0)
 requestAnimationFrame(animate)

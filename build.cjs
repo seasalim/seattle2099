@@ -16,6 +16,8 @@ if (trial) {
 }
 const licenses = assets.filter(name=>name.endsWith('-LICENSE.txt')).map(file=>read('assets/'+file))
 const output = read('index.html')
+  .replace(/^.* data-online[ >].*\r?\n/gm, '')
+  .replace('tour.js?v=walk', 'tour.js')
   .replace(/<link rel="preload".*?>/, '')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>')
   .replace(/<script src="([^"]+)"><\/script>/g, (_,file) => '<script>\n' + read(file) + '\n</script>')
