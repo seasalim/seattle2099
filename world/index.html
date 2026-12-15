@@ -4,12 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#04141b" />
+    <meta
+      name="description"
+      content="Walk through a fictional Seattle after dark. This sci-fi demo makes no predictions or proposals for the real city."
+    />
     <title>Market Overlook · Seattle 2099</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="/world/assets/index-CJqsTYbY.js"></script>
+    <script type="module" crossorigin src="/world/assets/index-lmft7pui.js"></script>
     <link rel="modulepreload" crossorigin href="/world/assets/rolldown-runtime-B8xr6ykz.js">
     <link rel="modulepreload" crossorigin href="/world/assets/three-Dly-fQ4E.js">
-    <link rel="stylesheet" crossorigin href="/world/assets/index-BwLy4OEA.css">
+    <link rel="stylesheet" crossorigin href="/world/assets/index-CQkMoB8C.css">
   </head>
   <body>
     <canvas id="scene" aria-label="Walk along a rooftop terrace above Pike Place Market."></canvas>
@@ -155,11 +159,23 @@
             ><input name="look" value="inverted" type="radio" />Inverted<small>Drag up to look down</small></label
           >
         </fieldset>
-        <div class="keyboard-help">
-          Walk with WASD. Hold Shift to run. Drag or use the arrow keys to look around.
-        </div>
+        <fieldset class="mouse-look">
+          <legend>Horizontal mouse look</legend>
+          <label
+            ><input name="horizontal" value="normal" type="radio" checked />Normal<small
+              >Drag right to look left</small
+            ></label
+          >
+          <label
+            ><input name="horizontal" value="inverted" type="radio" />Inverted<small
+              >Drag right to look right</small
+            ></label
+          >
+        </fieldset>
+        <div class="keyboard-help">WASD to walk. Shift to run. Drag or use the arrow keys to look.</div>
         <div class="touch-help">Drag the circle to walk. Drag anywhere else to look around.</div>
         <button class="done">Done</button>
+        <small>Seattle 2099 is a sci-fi demo. It makes no predictions or proposals for the real city.</small>
       </form>
     </dialog>
     <dialog id="network" aria-labelledby="network-title">
