@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-B8xr6ykz.js";function t(e){let t;function n(){t?.dispose(),t=void 0}return e.addEventListener(`abort`,n,{once:!0}),{clear:n,sendOff(e){n(),t=e},update(e,r){t&&(r||t.advance(e))&&n()}}}var n=e((()=>{}));export{n,t};
