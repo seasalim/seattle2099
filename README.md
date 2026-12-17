@@ -1,10 +1,16 @@
 # Seattle 2099
 
-[Explore Seattle 2099](https://seattle2099.com/) in a modern browser. Press **T** to start the guided tour with the original synth score.
+**Seattle 2099 is an independent sci-fi demo.** It makes no predictions or proposals for the real city.
 
-To run it locally, open `index.html` with the adjacent assets, scripts and stylesheet. For a portable offline copy, run `npm run build` and copy the resulting `Seattle-2099.html` to any computer.
+[Take the Night Flight](https://seattle2099.com/) from the Pike Place clock over Elliott Bay. Tap the speaker or press **M** to hear *Night Float* on City FM. Pause the flight or select a segment to revisit the ferry or the Great Wheel. With reduced motion or Save data on, press Play to take off.
 
-The city is fictional. Its five linked 360° panoramas take you from Pike Place Market through Post Alley, Pier 57 and Westlake Station to the Space Needle. The compass, street map, clock and weather are part of the setting.
+Choose [Walk in 3D](https://seattle2099.com/world/?street) to step into Pike Place. On a phone, move with the left thumbstick and drag elsewhere to look. On a keyboard, use **WASD** to walk, hold **Shift** to run and press **E** to interact. [Hail a taxi](https://seattle2099.com/world/?taxi) or open the clock to watch [The Midnight Departure](https://seattle2099.com/world/midnight/).
+
+Choose [Panoramas](https://seattle2099.com/panorama.html) for the original artwork. Press **T** there to start a guided tour with the synth score.
+
+To run the panorama tour locally, open `panorama.html` with the adjacent assets, scripts and stylesheet. For a portable offline copy, run `npm run build` and copy the resulting `Seattle-2099.html` to any computer.
+
+Five linked 360° panoramas take you from Pike Place Market through Post Alley, Pier 57 and Westlake Station to the Space Needle. The compass, street map, clock and weather are part of the setting.
 
 ## Panorama quality
 
@@ -12,9 +18,9 @@ The online tour starts with the standard image, then automatically loads the 709
 
 Open **? → Controls → Save data** to skip the extra 2.5–4.3 MB per stop. The choice is saved in this browser when storage is available. Turn it off to restore 4× detail. The [comparison link](https://seattle2099.com/?ai=1) also respects this choice. With Save data off, that link adds a button and the **B** shortcut to compare both versions at the same angle.
 
-The five WebPs in `assets/ai` were generated locally from the original PNGs with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) using `realesrgan-x4plus` at 4×, then encoded at quality 91. Opening `index.html` directly or building `Seattle-2099.html` uses the standard artwork. Run `npm run build -- --ai` for the standalone comparison edition and `node test.cjs Seattle-2099-AI.html` to test it.
+The five WebPs in `assets/ai` were generated locally from the original PNGs with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) using `realesrgan-x4plus` at 4×, then encoded at quality 91. Opening `panorama.html` directly or building `Seattle-2099.html` uses the standard artwork. Run `npm run build -- --ai` for the standalone comparison edition and `node test.cjs Seattle-2099-AI.html` to test it.
 
-## Explore
+## Panorama controls
 
 Drag to look around and scroll or pinch to zoom. Click a diamond to travel to that location. Open **City map** to jump to a specific stop or choose **Play tour with sound** for a guided pass through the city. Dragging takes over the camera. The arrow beside the sound button opens the music and rain levels.
 

@@ -24,6 +24,7 @@
 }
 .data-saving input { width: 20px; height: 20px; margin: 0; accent-color: #87f3dd; cursor: pointer }
 .data-saving small { display: block; margin-top: 3px; color: #bed6de; line-height: 1.4 }
+#instructions #hide + p { margin-top: 12px }
 @media (max-height: 820px) {
   #keyboardHelp li { padding-block: 7px }
   #keyboardHelp ul { margin-block: 12px }

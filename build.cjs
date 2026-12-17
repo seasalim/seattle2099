@@ -15,7 +15,7 @@ if (trial) {
     [id, data('assets/ai/' + id + '.webp', 'image/webp')]))
 }
 const licenses = assets.filter(name=>name.endsWith('-LICENSE.txt')).map(file=>read('assets/'+file))
-const output = read('index.html')
+const output = read('panorama.html')
   .replace(/^.* data-online[ >].*\r?\n/gm, '')
   .replace(/<link rel="preload".*?>/, '')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>')

@@ -66,7 +66,7 @@ async function test() {
     page.setDefaultTimeout(4500)
     page.on('pageerror', error => errors.push(error.message))
     page.on('console', m => { if(m.type()==='error') errors.push(m.text()) })
-    const url = pathToFileURL(path.resolve(process.argv[2] || 'index.html')).href +
+    const url = pathToFileURL(path.resolve(process.argv[2] || 'panorama.html')).href +
       (process.env.AI_TRIAL ? '?ai=1' : '')
     const shot = async name => {
       if (!process.env.CAPTURE) return
