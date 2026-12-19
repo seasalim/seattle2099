@@ -1,0 +1,245 @@
+import{n as e,r as t}from"./rolldown-runtime-XkEPn9q7.js";import{Lt as n,M as r,Qt as i,an as a,d as o,en as s,lt as c,nn as l,r as u,tn as d,u as f,w as p,zt as m}from"./three-C7MuTKpE.js";var h,g=e((()=>{h=`uniform sampler2D image;
+uniform vec2 pixel;
+varying vec2 st;
+vec3 lightAt(vec2 shift){
+  #ifdef EXTRACT
+    vec3 c=texture2D(image,st+pixel*shift).rgb;
+    // Red tubes and blue holograms stay a source even without much green.
+    return c*smoothstep(.23,.95,max(c.r,max(c.g,c.b)));
+  #else
+    return texture2D(image,st+4.*pixel*shift).rgb;
+  #endif
+}
+void main(){
+  vec3 c=lightAt(vec2(1,1))+lightAt(vec2(-1,1))+
+         lightAt(vec2(-1,-1))+lightAt(vec2(1,-1));
+  gl_FragColor=vec4(c*.25,1.);
+}\r
+`})),_,v=e((()=>{_=`uniform sampler2D image;
+uniform highp sampler2D depthMap;
+uniform sampler2D closeGlow;
+uniform sampler2D farGlow;
+uniform vec2 pixel;
+uniform vec3 view;
+uniform float market;
+#ifdef CITY_AIR
+  uniform sampler2D weatherField;
+  uniform vec3 weatherLevels;
+#endif
+varying vec2 st;
+
+float distanceAt(vec2 p){
+  float d=texture2D(depthMap,p).r;
+  return view.x*view.y/(view.y-d*(view.y-view.x));
+}
+
+// Opposite samples cancel on a plane. Only nearby surfaces that turn
+// towards one another should collect shade. Discard distant silhouettes.
+float horizon(vec2 delta,float z,float span){
+  vec2 d=z-vec2(distanceAt(st+delta),distanceAt(st-delta));
+  vec2 ratio=d*inversesqrt(d*d+span*span);
+  float cavity=max(0.,ratio.x+ratio.y-.045);
+  return cavity*(1.-smoothstep(.09,.58,max(abs(d.x),abs(d.y))));
+}
+
+float shade(float z){
+  if(z>36.)return 0.;
+  float r=clamp(.077*view.z/z,2.,18.);
+  float m=r*z/view.z;
+  vec2 p=pixel*r;
+  float c=horizon(vec2(p.x,0.),z,m)+horizon(vec2(0.,p.y),z,m);
+  #ifndef MOBILE
+    c+=horizon(.35*p,z,m*.495)+horizon(.35*vec2(-p.x,p.y),z,m*.495);
+    c*=.56;
+  #endif
+  return min(.42,.245*c)*(1.-smoothstep(17.,36.,z));
+}
+
+vec3 scatter(sampler2D plane,vec2 d){
+  return .25*(texture2D(plane,st+d).rgb+texture2D(plane,st-d).rgb+
+    texture2D(plane,st+vec2(d.x,-d.y)).rgb+texture2D(plane,st+vec2(-d.x,d.y)).rgb);
+}
+
+void main(){
+  vec4 frame=texture2D(image,st);
+  vec3 c=frame.rgb;
+  float z=distanceAt(st);
+  vec3 glow=scatter(closeGlow,pixel*2.65)*.19+scatter(farGlow,pixel*10.)*.34;
+  float bright=max(c.r,max(c.g,c.b));
+  c*=1.-shade(z)*(1.-smoothstep(.24,.88,bright));
+  // Preserve detail in black steel and separate tungsten from cool sky fill.
+  vec3 low=vec3(.82,.92,.99),high=vec3(1.15,1.062,1.015);
+  c*=mix(low,high,smoothstep(.022,.49,bright));
+  #ifdef CITY_AIR
+    vec4 air=texture2D(weatherField,st);
+    float shelter=weatherLevels.x, cab=weatherLevels.y, flash=weatherLevels.z;
+    // Carry the warmer exposure from the cab down to the occupied windows.
+    // Keep faces and gallery lighting close to their original key.
+    float ink=smoothstep(.009,.347,bright);
+    float range=smoothstep(.5,5.,z);
+    float distant=smoothstep(1.6,6.,z);
+    float outside=(1.-shelter)*(1.-flash);
+    float amount=(.57-.43*shelter+.24*max(cab,outside*(1.-market)*distant))*(.54+.46*range);
+    vec3 grade=mix(vec3(.35,.55,.7),vec3(1.105,.91,.793),ink);
+    c*=mix(vec3(1.),grade,amount);
+    float sky=smoothstep(.6*view.y,.99*view.y,z);
+    c*=1.-sky*vec3(.24,.132,.102)*(1.-flash);
+    float exposure=smoothstep(.8+cab*.6,2.44+cab*.54,z);
+    // Dense clouds are behind the glass. Keep the specular on the
+    // foreground drops at full resolution even on a reduced fog buffer.
+    float wet=cab*smoothstep(.085,.86,1.-frame.a);
+    float transmit=mix(air.a,1.,wet);
+    vec3 media=air.rgb*(.87+.42*min(bright,.44))*(1.-.84*wet);
+    c=mix(c,c*transmit+media,exposure);
+    glow*=mix(1.,transmit,.82*exposure);
+  #endif
+  if(market>0.) {
+    // Wet steel, amber counters and a cool open sky share the frame.
+    // Give the dark structure more weight and restrain flare around
+    // overlapping lamps. Retain detail in the brighter shop windows.
+    float key=max(c.r,max(c.g,c.b));
+    float room=smoothstep(.039,.38,key);
+    vec3 blue=vec3(.61,.72,.79);
+    vec3 stock=mix(blue,vec3(1.34,1.06,.92),room);
+    float warm=smoothstep(.0,.33,c.r-c.b);
+    stock+=warm*vec3(.15,.04,.0);
+    vec3 lit=c*stock;
+    vec3 excess=max(lit-.66,vec3(0.));
+    vec3 compressed=min(lit,vec3(.66))+excess/(1.+2.36*excess);
+    c=mix(c,compressed,market);
+    glow*=1.-market*.42;
+  }
+  c+=glow*vec3(1.11,.985,.94)*(1.-clamp(c,0.,1.));
+  #ifdef CITY_AIR
+    // Cool silver fog and tungsten highlights. Suppress the wash of cyan
+    // over the roofline without bleaching the clock or the interior LEDs.
+    float key=dot(c,vec3(.2126,.7152,.0722));
+    float blue=smoothstep(.003,.059,c.b-c.r);
+    float silver=blue*(1.-smoothstep(.14,.53,key));
+    vec3 print=mix(c,vec3(key),.085+.29*silver);
+    print*=mix(vec3(.76,.78,.81),vec3(1.15,1.13,1.08),smoothstep(.004,.109,key));
+    print+=vec3(.014,.029,.034)*smoothstep(.31,.78,key);
+    c=mix(c,print,outside*distant);
+  #endif
+  vec2 edge=2.*st-1.;
+  c*=1.-.15*smoothstep(.38,1.86,dot(edge,edge));
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+}\r
+`})),y=t({nightLens:()=>b});function b(e,t,u){let g=new a(1,1,{colorSpace:n,depthTexture:new p(1,1,s),samples:t?0:Math.min(2,e.capabilities.maxSamples)}),v=new a(1,1,{depthBuffer:!1}),y=v.clone(),b=new d,x=new d,S=new l,C=new i(0),w=new f;w.setAttribute(`position`,new r([-1,-1,0,3,-1,0,-1,3,0],3));let T=new o;function E(e,n,r=!1){let i=new m({name:`CityLens`,depthWrite:!1,depthTest:!1,uniforms:{...u&&e===`uniform sampler2D image;
+uniform highp sampler2D depthMap;
+uniform sampler2D closeGlow;
+uniform sampler2D farGlow;
+uniform vec2 pixel;
+uniform vec3 view;
+uniform float market;
+#ifdef CITY_AIR
+  uniform sampler2D weatherField;
+  uniform vec3 weatherLevels;
+#endif
+varying vec2 st;
+
+float distanceAt(vec2 p){
+  float d=texture2D(depthMap,p).r;
+  return view.x*view.y/(view.y-d*(view.y-view.x));
+}
+
+// Opposite samples cancel on a plane. Only nearby surfaces that turn
+// towards one another should collect shade. Discard distant silhouettes.
+float horizon(vec2 delta,float z,float span){
+  vec2 d=z-vec2(distanceAt(st+delta),distanceAt(st-delta));
+  vec2 ratio=d*inversesqrt(d*d+span*span);
+  float cavity=max(0.,ratio.x+ratio.y-.045);
+  return cavity*(1.-smoothstep(.09,.58,max(abs(d.x),abs(d.y))));
+}
+
+float shade(float z){
+  if(z>36.)return 0.;
+  float r=clamp(.077*view.z/z,2.,18.);
+  float m=r*z/view.z;
+  vec2 p=pixel*r;
+  float c=horizon(vec2(p.x,0.),z,m)+horizon(vec2(0.,p.y),z,m);
+  #ifndef MOBILE
+    c+=horizon(.35*p,z,m*.495)+horizon(.35*vec2(-p.x,p.y),z,m*.495);
+    c*=.56;
+  #endif
+  return min(.42,.245*c)*(1.-smoothstep(17.,36.,z));
+}
+
+vec3 scatter(sampler2D plane,vec2 d){
+  return .25*(texture2D(plane,st+d).rgb+texture2D(plane,st-d).rgb+
+    texture2D(plane,st+vec2(d.x,-d.y)).rgb+texture2D(plane,st+vec2(-d.x,d.y)).rgb);
+}
+
+void main(){
+  vec4 frame=texture2D(image,st);
+  vec3 c=frame.rgb;
+  float z=distanceAt(st);
+  vec3 glow=scatter(closeGlow,pixel*2.65)*.19+scatter(farGlow,pixel*10.)*.34;
+  float bright=max(c.r,max(c.g,c.b));
+  c*=1.-shade(z)*(1.-smoothstep(.24,.88,bright));
+  // Preserve detail in black steel and separate tungsten from cool sky fill.
+  vec3 low=vec3(.82,.92,.99),high=vec3(1.15,1.062,1.015);
+  c*=mix(low,high,smoothstep(.022,.49,bright));
+  #ifdef CITY_AIR
+    vec4 air=texture2D(weatherField,st);
+    float shelter=weatherLevels.x, cab=weatherLevels.y, flash=weatherLevels.z;
+    // Carry the warmer exposure from the cab down to the occupied windows.
+    // Keep faces and gallery lighting close to their original key.
+    float ink=smoothstep(.009,.347,bright);
+    float range=smoothstep(.5,5.,z);
+    float distant=smoothstep(1.6,6.,z);
+    float outside=(1.-shelter)*(1.-flash);
+    float amount=(.57-.43*shelter+.24*max(cab,outside*(1.-market)*distant))*(.54+.46*range);
+    vec3 grade=mix(vec3(.35,.55,.7),vec3(1.105,.91,.793),ink);
+    c*=mix(vec3(1.),grade,amount);
+    float sky=smoothstep(.6*view.y,.99*view.y,z);
+    c*=1.-sky*vec3(.24,.132,.102)*(1.-flash);
+    float exposure=smoothstep(.8+cab*.6,2.44+cab*.54,z);
+    // Dense clouds are behind the glass. Keep the specular on the
+    // foreground drops at full resolution even on a reduced fog buffer.
+    float wet=cab*smoothstep(.085,.86,1.-frame.a);
+    float transmit=mix(air.a,1.,wet);
+    vec3 media=air.rgb*(.87+.42*min(bright,.44))*(1.-.84*wet);
+    c=mix(c,c*transmit+media,exposure);
+    glow*=mix(1.,transmit,.82*exposure);
+  #endif
+  if(market>0.) {
+    // Wet steel, amber counters and a cool open sky share the frame.
+    // Give the dark structure more weight and restrain flare around
+    // overlapping lamps. Retain detail in the brighter shop windows.
+    float key=max(c.r,max(c.g,c.b));
+    float room=smoothstep(.039,.38,key);
+    vec3 blue=vec3(.61,.72,.79);
+    vec3 stock=mix(blue,vec3(1.34,1.06,.92),room);
+    float warm=smoothstep(.0,.33,c.r-c.b);
+    stock+=warm*vec3(.15,.04,.0);
+    vec3 lit=c*stock;
+    vec3 excess=max(lit-.66,vec3(0.));
+    vec3 compressed=min(lit,vec3(.66))+excess/(1.+2.36*excess);
+    c=mix(c,compressed,market);
+    glow*=1.-market*.42;
+  }
+  c+=glow*vec3(1.11,.985,.94)*(1.-clamp(c,0.,1.));
+  #ifdef CITY_AIR
+    // Cool silver fog and tungsten highlights. Suppress the wash of cyan
+    // over the roofline without bleaching the clock or the interior LEDs.
+    float key=dot(c,vec3(.2126,.7152,.0722));
+    float blue=smoothstep(.003,.059,c.b-c.r);
+    float silver=blue*(1.-smoothstep(.14,.53,key));
+    vec3 print=mix(c,vec3(key),.085+.29*silver);
+    print*=mix(vec3(.76,.78,.81),vec3(1.15,1.13,1.08),smoothstep(.004,.109,key));
+    print+=vec3(.014,.029,.034)*smoothstep(.31,.78,key);
+    c=mix(c,print,outside*distant);
+  #endif
+  vec2 edge=2.*st-1.;
+  c*=1.-.15*smoothstep(.38,1.86,dot(edge,edge));
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+}\r
+`?u.uniforms:{},image:{value:n},pixel:{value:x},view:{value:S},market:C,depthMap:{value:g.depthTexture},closeGlow:{value:v.texture},farGlow:{value:y.texture}},defines:{EXTRACT:r,MOBILE:t,CITY_AIR:!!u},vertexShader:`
+        varying vec2 st;
+        void main(){
+          st = .5 + .5*position.xy;
+          gl_Position = vec4(position.xy,0.,1.);
+        }`,fragmentShader:e}),a=new c(w,i);return a.frustumCulled=!1,a}let D=E(h,g.texture,!0),O=E(h,v.texture),k=E(_,g.texture);return(t,n,r=!1,i=0)=>{e.getDrawingBufferSize(b),(g.width!==b.x||g.height!==b.y)&&(g.setSize(b.x,b.y),v.setSize(Math.ceil(b.x/4),Math.ceil(b.y/4)),y.setSize(Math.ceil(b.x/16),Math.ceil(b.y/16)),x.set(1/b.x,1/b.y)),S.set(n.near,n.far,n.projectionMatrix.elements[5]*b.y*.5),u?.prepare(t,n),e.setRenderTarget(g),e.render(t,n),e.setRenderTarget(v),e.render(D,T),e.setRenderTarget(y),e.render(O,T),u?.draw(e,n,g,r),C.value=u?.marketExposure(n)??i,e.setRenderTarget(null),e.render(k,T)}}var x=e((()=>{u(),g(),v()}));export{b as n,y as r,x as t};
