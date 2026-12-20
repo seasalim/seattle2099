@@ -11,3 +11,7 @@ From the Market, follow the Hillclimb to Pier 57 or take a cab over the city. Ri
 The map takes you to public entrances. Press **H** or tap the eye to hide the controls. Open **Controls** to adjust horizontal and vertical look. Choose **City clock** inside Controls to see the time and watch the launch.
 
 GitHub Pages serves this build directly. Local font licenses are in `assets`.
+
+## Visitor counts
+
+The public site uses [Umami](https://umami.is/) to count visits, successful 3D loads, rides and keepsakes. It reports browser, screen, language, referring site and selected gameplay events. Your saved collection, postcard serial and exact position stay on your device. Seattle 2099 skips the tracker when the browser signals Do Not Track or Global Privacy Control. Local previews and offline copies also skip it.
