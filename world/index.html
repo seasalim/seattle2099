@@ -10,13 +10,24 @@
     />
     <title>Pike Place · Seattle 2099</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="/world/assets/index-KXldCxY2.js"></script>
+    <script type="module" crossorigin src="/world/assets/index-Bz0mZUAI.js"></script>
     <link rel="modulepreload" crossorigin href="/world/assets/rolldown-runtime-XkEPn9q7.js">
     <link rel="modulepreload" crossorigin href="/world/assets/three-wF71lUfW.js">
     <link rel="modulepreload" crossorigin href="/world/assets/analytics-Dru8Rgx_.js">
-    <link rel="stylesheet" crossorigin href="/world/assets/index-Cn6UvgxF.css">
+    <link rel="stylesheet" crossorigin href="/world/assets/index-4MnuUw8L.css">
   </head>
   <body>
+    <div id="status">
+      <img src="/world/assets/arrival-BOi9XQPk.webp" fetchpriority="high" alt="" width="1200" height="840" />
+      <div id="entry-brand" aria-hidden="true"><i></i>SEATTLE<span>2099</span></div>
+      <div id="entry-note">
+        <div id="entry-label" role="status">Loading Seattle 2099…</div>
+        <div id="entry-track" aria-hidden="true"></div>
+        <div id="entry-tip">Drag the stick to walk. Swipe to look around.</div>
+        <a hidden id="retry" href="">Try again</a>
+      </div>
+    </div>
+    <a id="exit" class="night-flight" href="/">← Night Flight</a>
     <canvas id="scene" aria-label="Explore Seattle 2099 on foot. Start under the clock at Pike Place."></canvas>
     <div id="shade"></div>
     <section id="deck-guide" aria-label="Observation deck">
@@ -244,7 +255,15 @@
         <button value="cancel">Stay here</button>
       </form>
     </dialog>
-    <div id="status" role="status">Loading Seattle 2099…</div>
-    <a id="exit" class="night-flight" href="/">← Night Flight</a>
+    <script>
+      // This still runs if the module itself failed to download.
+      document.addEventListener('DOMContentLoaded', () => {
+        const entry = document.getElementById('status')
+        if (entry.dataset.started) return
+        entry.classList.add('failed')
+        document.getElementById('entry-label').textContent = 'The walk couldn’t start. Check your connection.'
+        document.getElementById('retry').hidden = false
+      })
+    </script>
   </body>
 </html>
