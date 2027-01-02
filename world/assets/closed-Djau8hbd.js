@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-XkEPn9q7.js";var t,n=e((()=>{t=()=>({starts:()=>!1,update(){},guest:()=>[],reset(){},offer(){},board(){},stays:()=>!1})}));export{n,t};
